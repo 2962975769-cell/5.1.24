@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>价格跟踪者 - 网购价格分析工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+        
+        .container-main {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+        }
+        
+        .card-title {
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 0;
+        }
+        
+        .search-section {
+            padding: 2rem;
+        }
+        
+        .input-group {
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-control {
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            box-shadow: none;
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #229954);
+            border: none;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #e67e22);
+            border: none;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+            border: none;
+        }
+        
+        .alert-settings {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: 10px;
+        }
+        
+        .alert-settings h5 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+        
+        .product-info {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+        
+        .product-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-details {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-platform {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        
+        .current-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--danger-color);
+        }
+        
+        .price-meta {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+        
+        .meta-item {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .health-score {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 1rem;
+        }
+        
+        .score-excellent {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+        }
+        
+        .score-good {
+            background: linear-gradient(135deg, var(--primary-color), #3498db);
+        }
+        
+        .score-fair {
+            background: linear-gradient(135deg, var(--warning-color), #f39c12);
+        }
+        
+        .score-poor {
+            background: linear-gradient(135deg, var(--danger-color), #e74c3c);
+        }
+        
+        .score-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .score-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .analysis-card {
+            padding: 1.5rem;
+        }
+        
+        .analysis-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .analysis-item:last-child {
+            border-bottom: none;
+        }
+        
+        .analysis-label {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .analysis-value {
+            font-weight: bold;
+        }
+        
+        .value-positive {
+            color: var(--success-color);
+        }
+        
+        .value-negative {
+            color: var(--danger-color);
+        }
+        
+        .value-neutral {
+            color: var(--primary-color);
+        }
+        
+        .buy-advice {
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .advice-action {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .advice-action.buy {
+            color: var(--success-color);
+        }
+        
+        .advice-action.wait {
+            color: var(--warning-color);
+        }
+        
+        .advice-action.avoid {
+            color: var(--danger-color);
+        }
+        
+        .suggested-price {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .reasoning-list {
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .reasoning-item {
+            padding: 0.5rem 0;
+            color: var(--dark-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        
+        .reasoning-item::before {
+            content: "✓";
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(52, 152, 219, 0.2);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            padding: 2rem;
+            text-align: center;
+            color: var(--danger-color);
+        }
+        
+        .error-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+        }
+        
+        .promotion-warning {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid var(--warning-color);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .promotion-warning-icon {
+            font-size: 1.5rem;
+            color: var(--warning-color);
+        }
+        
+        .promotion-warning-text {
+            color: #856404;
+            font-weight: 500;
+        }
+        
+        .real-discount-badge {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .volatility-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        
+        .volatility-low {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+        
+        .volatility-medium {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .volatility-high {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2rem;
+        }
+        
+        .form-check {
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-check-label {
+            color: var(--dark-color);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <span>📊</span> 价格跟踪者
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" style="color: var(--dark-color);">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" style="color: var(--dark-color);">使用说明</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container container-main">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🔍 商品价格查询</h3>
+                <p class="text-muted mb-0" style="margin-top: 0.5rem;">
+                    输入京东或淘宝商品链接，系统将自动分析价格历史和促销策略
+                </p>
+            </div>
+            <div class="search-section">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="productUrl" 
+                           placeholder="请输入京东或淘宝商品链接（例如：https://item.jd.com/123456.html）">
+                    <button class="btn btn-primary" type="button" id="searchBtn">
+                        <span id="searchBtnText">开始分析</span>
+                    </button>
+                </div>
+                
+                <div class="alert-settings" id="alertSettings">
+                    <h5>🔔 价格提醒设置（可选）</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">邮箱提醒</label>
+                            <input type="email" class="form-control" id="alertEmail" 
+                                   placeholder="输入邮箱地址，当检测到真实优惠时发送邮件">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">微信提醒</label>
+                            <input type="text" class="form-control" id="alertWechat" 
+                                   placeholder="输入微信OpenID或Server酱SCKEY">
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="enableAlert">
+                        <label class="form-check-label" for="enableAlert">
+                            启用价格提醒，当检测到真实优惠时自动通知
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h4>正在分析商品价格...</h4>
+            <p class="text-muted">系统正在获取价格历史数据并进行分析，请稍候</p>
+        </div>
+
+        <div class="error-message" id="errorMessage">
+            <div class="error-icon">⚠️</div>
+            <h4 id="errorTitle">分析失败</h4>
+            <p id="errorText" class="text-muted">请检查链接是否正确，或稍后重试</p>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 class="card-title">📋 分析结果概览</h3>
+                            <div id="realDiscountBadge" class="real-discount-badge" style="display: none;">
+                                🎉 检测到真实优惠！
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <img id="productImage" src="" alt="商品图片" class="product-image">
+                            <div class="product-details">
+                                <h4 id="productName" class="product-name"></h4>
+                                <span id="productPlatform" class="product-platform"></span>
+                                <div class="current-price">
+                                    ¥<span id="currentPrice"></span>
+                                </div>
+                                <div class="price-meta">
+                                    <div class="meta-item">
+                                        近90天最低：¥<span id="minPrice90d"></span>
+                                    </div>
+                                    <div class="meta-item">
+                                        近30天均价：¥<span id="avgPrice30d"></span>
+                                    </div>
+                                    <div class="meta-item">
+                                        历史低位偏离：<span id="deviationFromLow"></span>%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">💯 价格健康度</h5>
+                        </div>
+                        <div class="health-score">
+                            <div id="scoreCircle" class="score-circle score-excellent">
+                                <span id="healthScore">0</span>
+                            </div>
+                            <div id="scoreLabel" class="score-label">优秀</div>
+                            <div id="scoreDescription" class="score-description">价格水分极少，当前价格非常划算</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">📈 价格走势图</h5>
+                        </div>
+                        <div id="priceChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="promotionWarning" class="promotion-warning" style="display: none;">
+                <div class="promotion-warning-icon">⚠️</div>
+                <div class="promotion-warning-text">
+                    检测到"先涨后降"模式，当前促销可能是虚假优惠，请谨慎购买！
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">📊 详细价格分析</h5>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-item">
+                                <span class="analysis-label">价格健康度评分</span>
+                                <span id="analysisHealthScore" class="analysis-value value-neutral">0/100</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">近90天最高价格</span>
+                                <span id="analysisMaxPrice" class="analysis-value value-neutral">¥0</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">近90天最低价格</span>
+                                <span id="analysisMinPrice" class="analysis-value value-positive">¥0</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">近90天中位价格</span>
+                                <span id="analysisMedianPrice" class="analysis-value value-neutral">¥0</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">最低价格出现时间</span>
+                                <span id="analysisLowestDaysAgo" class="analysis-value value-neutral">0天前</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">促销频率</span>
+                                <span id="analysisPromotionFreq" class="analysis-value value-neutral">0%</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">价格波动等级</span>
+                                <span id="analysisVolatility" class="volatility-badge volatility-low">低</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">🎁 促销策略分析</h5>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-item">
+                                <span class="analysis-label">是否有促销活动</span>
+                                <span id="promotionHas" class="analysis-value value-neutral">否</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">先涨后降模式</span>
+                                <span id="promotionRiseDrop" class="analysis-value value-positive">未检测到</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">常见促销标签</span>
+                                <span id="promotionCommonTags" class="analysis-value value-neutral">-</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">当前优惠幅度</span>
+                                <span id="promotionDiscount" class="analysis-value value-positive">0%</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">节省金额</span>
+                                <span id="promotionSave" class="analysis-value value-positive">¥0</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="analysis-label">是否为真实优惠</span>
+                                <span id="promotionRealDiscount" class="analysis-value value-positive">否</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">📊 价格热力图</h5>
+                        </div>
+                        <div id="heatmapChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">💡 购买建议</h5>
+                        </div>
+                        <div class="buy-advice">
+                            <div id="adviceAction" class="advice-action buy">立即购买</div>
+                            <div class="suggested-price">
+                                建议购买价格：¥<span id="suggestedPrice">0</span>
+                            </div>
+                            <div class="reasoning-list">
+                                <div id="reasoningList"></div>
+                            </div>
+                            <div style="margin-top: 2rem;">
+                                <a id="buyLink" href="#" target="_blank" class="btn btn-primary btn-lg">
+                                    立即前往购买
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>价格跟踪者 - 用数据揭示真实优惠，让网购更明智</p>
+        <p style="font-size: 0.9rem; opacity: 0.8;">
+            支持京东、淘宝平台 | 价格历史数据仅供参考
+        </p>
+    </div>
+
+    <script>
+        let priceChart = null;
+        let heatmapChart = null;
+        let currentProductData = null;
+
+        document.getElementById('searchBtn').addEventListener('click', searchProduct);
+        document.getElementById('productUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProduct();
+            }
+        });
+
+        function searchProduct() {
+            const url = document.getElementById('productUrl').value.trim();
+            if (!url) {
+                showError('请输入商品链接', '请输入京东或淘宝的商品链接');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('searchBtnText').textContent = '分析中...';
+
+            // 准备请求数据
+            const requestData = {
+                url: url
+            };
+
+            // 如果启用了提醒
+            if (document.getElementById('enableAlert').checked) {
+                const email = document.getElementById('alertEmail').value.trim();
+                const wechat = document.getElementById('alertWechat').value.trim();
+                
+                if (email) {
+                    requestData.email = email;
+                }
+                if (wechat) {
+                    requestData.wechat = wechat;
+                }
+            }
+
+            // 发送请求
+            fetch('/track', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('searchBtnText').textContent = '开始分析';
+
+                if (data.error) {
+                    showError('分析失败', data.error);
+                } else {
+                    currentProductData = data;
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('searchBtnText').textContent = '开始分析';
+                showError('网络错误', '请检查网络连接后重试');
+            });
+        }
+
+        function showError(title, text) {
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorText').textContent = text;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+
+        function displayResults(data) {
+            const product = data.product;
+            const analysis = data.analysis;
+
+            // 显示结果区域
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            // 商品基本信息
+            document.getElementById('productName').textContent = product.name;
+            document.getElementById('productPlatform').textContent = product.platform === 'jd' ? '京东' : '淘宝/天猫';
+            document.getElementById('currentPrice').textContent = product.current_price.toFixed(2);
+            
+            if (product.image_url) {
+                document.getElementById('productImage').src = product.image_url;
+                document.getElementById('productImage').alt = product.name;
+            } else {
+                document.getElementById('productImage').src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"%3E%3Crect fill="%23f0f0f0" width="150" height="150"/%3E%3Ctext x="75" y="80" text-anchor="middle" fill="%23999" font-size="14"%3E暂无图片%3C/text%3E%3C/svg%3E';
+            }
+
+            // 价格元数据
+            document.getElementById('minPrice90d').textContent = analysis.min_price_90d ? analysis.min_price_90d.toFixed(2) : '-';
+            document.getElementById('avgPrice30d').textContent = analysis.avg_price_30d ? analysis.avg_price_30d.toFixed(2) : '-';
+            document.getElementById('deviationFromLow').textContent = analysis.deviation_from_low ? analysis.deviation_from_low.toFixed(1) : '-';
+
+            // 真实优惠徽章
+            if (analysis.is_real_discount) {
+                document.getElementById('realDiscountBadge').style.display = 'inline-flex';
+            } else {
+                document.getElementById('realDiscountBadge').style.display = 'none';
+            }
+
+            // 价格健康度
+            updateHealthScore(analysis.price_health_score);
+
+            // 详细价格分析
+            updateDetailedAnalysis(analysis);
+
+            // 促销分析
+            updatePromotionAnalysis(analysis);
+
+            // 价格走势图
+            fetchPriceHistory(product.id);
+
+            // 购买建议
+            updateBuyAdvice(analysis, product.url);
+        }
+
+        function updateHealthScore(score) {
+            document.getElementById('healthScore').textContent = score;
+            document.getElementById('analysisHealthScore').textContent = score + '/100';
+
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreLabel = document.getElementById('scoreLabel');
+            const scoreDescription = document.getElementById('scoreDescription');
+
+            // 移除所有分数类
+            scoreCircle.classList.remove('score-excellent', 'score-good', 'score-fair', 'score-poor');
+
+            if (score >= 80) {
+                scoreCircle.classList.add('score-excellent');
+                scoreLabel.textContent = '优秀';
+                scoreDescription.textContent = '价格水分极少，当前价格非常划算';
+            } else if (score >= 60) {
+                scoreCircle.classList.add('score-good');
+                scoreLabel.textContent = '良好';
+                scoreDescription.textContent = '价格较为合理，水分较少';
+            } else if (score >= 40) {
+                scoreCircle.classList.add('score-fair');
+                scoreLabel.textContent = '一般';
+                scoreDescription.textContent = '价格存在一定水分，建议观望';
+            } else {
+                scoreCircle.classList.add('score-poor');
+                scoreLabel.textContent = '较差';
+                scoreDescription.textContent = '价格水分较多，建议谨慎购买';
+            }
+        }
+
+        function updateDetailedAnalysis(analysis) {
+            document.getElementById('analysisMaxPrice').textContent = '¥' + (analysis.max_price_90d ? analysis.max_price_90d.toFixed(2) : '-');
+            document.getElementById('analysisMinPrice').textContent = '¥' + (analysis.min_price_90d ? analysis.min_price_90d.toFixed(2) : '-');
+            document.getElementById('analysisMedianPrice').textContent = '¥' + (analysis.median_price_90d ? analysis.median_price_90d.toFixed(2) : '-');
+            
+            if (analysis.lowest_price_days_ago !== undefined && analysis.lowest_price_days_ago !== null) {
+                document.getElementById('analysisLowestDaysAgo').textContent = analysis.lowest_price_days_ago + '天前';
+            } else {
+                document.getElementById('analysisLowestDaysAgo').textContent = '-';
+            }
+
+            // 促销频率
+            const promotionFreq = analysis.promotion_analysis?.promotion_frequency;
+            if (promotionFreq !== undefined) {
+                document.getElementById('analysisPromotionFreq').textContent = (promotionFreq * 100).toFixed(1) + '%';
+            } else {
+                document.getElementById('analysisPromotionFreq').textContent = '-';
+            }
+
+            // 价格波动等级
+            const volatilityLevel = analysis.volatility_analysis?.volatility_level;
+            const volatilityElement = document.getElementById('analysisVolatility');
+            volatilityElement.textContent = volatilityLevel || '-';
+            
+            volatilityElement.classList.remove('volatility-low', 'volatility-medium', 'volatility-high');
+            if (volatilityLevel === '高') {
+                volatilityElement.classList.add('volatility-high');
+            } else if (volatilityLevel === '中') {
+                volatilityElement.classList.add('volatility-medium');
+            } else {
+                volatilityElement.classList.add('volatility-low');
+            }
+        }
+
+        function updatePromotionAnalysis(analysis) {
+            const promotionAnalysis = analysis.promotion_analysis || {};
+            const realDiscountAnalysis = analysis.real_discount_analysis || {};
+
+            // 是否有促销
+            document.getElementById('promotionHas').textContent = promotionAnalysis.has_promotion ? '是' : '否';
+            document.getElementById('promotionHas').className = 'analysis-value ' + (promotionAnalysis.has_promotion ? 'value-neutral' : 'value-positive');
+
+            // 先涨后降
+            const riseDrop = promotionAnalysis.price_rise_before_drop;
+            document.getElementById('promotionRiseDrop').textContent = riseDrop ? '检测到' : '未检测到';
+            document.getElementById('promotionRiseDrop').className = 'analysis-value ' + (riseDrop ? 'value-negative' : 'value-positive');
+
+            // 促销警告
+            const promotionWarning = document.getElementById('promotionWarning');
+            if (riseDrop) {
+                promotionWarning.style.display = 'flex';
+            } else {
+                promotionWarning.style.display = 'none';
+            }
+
+            // 常见促销标签
+            const commonTags = promotionAnalysis.common_promotion_tags || [];
+            if (commonTags.length > 0) {
+                const tagsText = commonTags.map(t => t.tag).join('、');
+                document.getElementById('promotionCommonTags').textContent = tagsText;
+            } else {
+                document.getElementById('promotionCommonTags').textContent = '-';
+            }
+
+            // 优惠幅度
+            const discountPercent = realDiscountAnalysis.discount_percent;
+            if (discountPercent !== undefined) {
+                document.getElementById('promotionDiscount').textContent = discountPercent.toFixed(1) + '%';
+                document.getElementById('promotionDiscount').className = 'analysis-value ' + (discountPercent > 0 ? 'value-positive' : 'value-neutral');
+            } else {
+                document.getElementById('promotionDiscount').textContent = '-';
+            }
+
+            // 节省金额
+            const discountAmount = realDiscountAnalysis.discount_amount;
+            if (discountAmount !== undefined) {
+                document.getElementById('promotionSave').textContent = '¥' + discountAmount.toFixed(2);
+                document.getElementById('promotionSave').className = 'analysis-value ' + (discountAmount > 0 ? 'value-positive' : 'value-neutral');
+            } else {
+                document.getElementById('promotionSave').textContent = '-';
+            }
+
+            // 是否为真实优惠
+            document.getElementById('promotionRealDiscount').textContent = analysis.is_real_discount ? '是' : '否';
+            document.getElementById('promotionRealDiscount').className = 'analysis-value ' + (analysis.is_real_discount ? 'value-positive' : 'value-neutral');
+        }
+
+        function fetchPriceHistory(productId) {
+            fetch('/product/' + productId)
+            .then(response => response.json())
+            .then(data => {
+                renderPriceChart(data.price_history);
+                renderHeatmapChart(data.price_history);
+            })
+            .catch(error => {
+                console.error('Error fetching price history:', error);
+            });
+        }
+
+        function renderPriceChart(priceHistory) {
+            const chartDom = document.getElementById('priceChart');
+            
+            if (priceChart) {
+                priceChart.dispose();
+            }
+            
+            priceChart = echarts.init(chartDom);
+
+            // 按时间排序
+            const sortedHistory = priceHistory.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            const dates = sortedHistory.map(item => {
+                const date = new Date(item.timestamp);
+                return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+            });
+            
+            const prices = sortedHistory.map(item => item.price);
+            
+            // 计算均线（近7天均价）
+            const movingAvg = [];
+            const windowSize = 7;
+            for (let i = 0; i < prices.length; i++) {
+                if (i < windowSize - 1) {
+                    // 前几个点用已有的数据计算平均
+                    const window = prices.slice(0, i + 1);
+                    movingAvg.push(window.reduce((a, b) => a + b, 0) / window.length);
+                } else {
+                    const window = prices.slice(i - windowSize + 1, i + 1);
+                    movingAvg.push(window.reduce((a, b) => a + b, 0) / window.length);
+                }
+            }
+
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#ddd',
+                    borderWidth: 1,
+                    textStyle: {
+                        color: '#333'
+                    },
+                    formatter: function(params) {
+                        let result = params[0].axisValue + '<br/>';
+                        params.forEach(param => {
+                            result += param.marker + param.seriesName + ': ¥' + param.value.toFixed(2) + '<br/>';
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: ['价格', '7天均价'],
+                    top: 10
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates,
+                    axisLine: {
+                        lineStyle: {
+                            color: '#ddd'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#666',
+                        rotate: 45,
+                        interval: Math.floor(dates.length / 10)
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: '#ddd'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#666',
+                        formatter: '¥{value}'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: '价格',
+                        type: 'line',
+                        smooth: true,
+                        symbol: 'circle',
+                        symbolSize: 6,
+                        lineStyle: {
+                            color: '#3498db',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#3498db'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(52, 152, 219, 0.3)' },
+                                { offset: 1, color: 'rgba(52, 152, 219, 0.05)' }
+                            ])
+                        },
+                        data: prices
+                    },
+                    {
+                        name: '7天均价',
+                        type: 'line',
+                        smooth: true,
+                        symbol: 'none',
+                        lineStyle: {
+                            color: '#e74c3c',
+                            width: 2,
+                            type: 'dashed'
+                        },
+                        itemStyle: {
+                            color: '#e74c3c'
+                        },
+                        data: movingAvg
+                    }
+                ]
+            };
+
+            priceChart.setOption(option);
+            
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                priceChart.resize();
+            });
+        }
+
+        function renderHeatmapChart(priceHistory) {
+            const chartDom = document.getElementById('heatmapChart');
+            
+            if (heatmapChart) {
+                heatmapChart.dispose();
+            }
+            
+            heatmapChart = echarts.init(chartDom);
+
+            // 按时间排序
+            const sortedHistory = priceHistory.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            // 计算价格范围用于热力图颜色
+            const prices = sortedHistory.map(item => item.price);
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            const priceRange = maxPrice - minPrice || 1;
+
+            // 准备热力图数据
+            // 按周和天组织数据
+            const heatmapData = [];
+            const weeks = [];
+            const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+            // 按周分组
+            const weeklyData = {};
+            sortedHistory.forEach((item, index) => {
+                const date = new Date(item.timestamp);
+                const weekNum = Math.floor(index / 7);
+                const dayOfWeek = date.getDay(); // 0-6, 0是周日
+                
+                // 调整为周一到周日
+                const adjustedDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                
+                if (!weeklyData[weekNum]) {
+                    weeklyData[weekNum] = {};
+                    weeks.push('第' + (weekNum + 1) + '周');
+                }
+                
+                weeklyData[weekNum][adjustedDay] = item.price;
+            });
+
+            // 转换为热力图数据格式
+            for (let week = 0; week < weeks.length; week++) {
+                for (let day = 0; day < 7; day++) {
+                    if (weeklyData[week] && weeklyData[week][day] !== undefined) {
+                        const price = weeklyData[week][day];
+                        // 计算相对价格值（0-1）
+                        const normalizedValue = (price - minPrice) / priceRange;
+                        heatmapData.push([day, week, normalizedValue, price]);
+                    }
+                }
+            }
+
+            const option = {
+                tooltip: {
+                    position: 'top',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#ddd',
+                    borderWidth: 1,
+                    textStyle: {
+                        color: '#333'
+                    },
+                    formatter: function(params) {
+                        const day = days[params.data[0]];
+                        const week = weeks[params.data[1]];
+                        const price = params.data[3];
+                        return week + ' ' + day + '<br/>价格: ¥' + price.toFixed(2);
+                    }
+                },
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    top: '15%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: days,
+                    splitArea: {
+                        show: true
+                    },
+                    axisLabel: {
+                        color: '#666'
+                    }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: weeks,
+                    splitArea: {
+                        show: true
+                    },
+                    axisLabel: {
+                        color: '#666'
+                    }
+                },
+                visualMap: {
+                    min: 0,
+                    max: 1,
+                    calculable: true,
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '5%',
+                    inRange: {
+                        color: ['#27ae60', '#f39c12', '#e74c3c'] // 绿色（低价）到红色（高价）
+                    },
+                    text: ['高价', '低价'],
+                    textStyle: {
+                        color: '#666'
+                    }
+                },
+                series: [{
+                    name: '价格热力图',
+                    type: 'heatmap',
+                    data: heatmapData.map(item => [item[0], item[1], item[2]]),
+                    label: {
+                        show: false
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+
+            heatmapChart.setOption(option);
+            
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                heatmapChart.resize();
+            });
+        }
+
+        function updateBuyAdvice(analysis, productUrl) {
+            const buyAdvice = analysis.buy_advice || {};
+            const action = buyAdvice.action || '观望';
+
+            const actionElement = document.getElementById('adviceAction');
+            actionElement.textContent = action;
+            actionElement.className = 'advice-action';
+
+            if (action === '立即购买') {
+                actionElement.classList.add('buy');
+            } else if (action === '可以购买') {
+                actionElement.classList.add('wait');
+            } else {
+                actionElement.classList.add('avoid');
+            }
+
+            // 建议购买价格
+            document.getElementById('suggestedPrice').textContent = buyAdvice.suggested_buy_price ? buyAdvice.suggested_buy_price.toFixed(2) : '-';
+
+            // 购买理由
+            const reasoningList = document.getElementById('reasoningList');
+            reasoningList.innerHTML = '';
+            
+            const reasoning = buyAdvice.reasoning || [];
+            reasoning.forEach(reason => {
+                const item = document.createElement('div');
+                item.className = 'reasoning-item';
+                item.textContent = reason;
+                reasoningList.appendChild(item);
+            });
+
+            // 购买链接
+            document.getElementById('buyLink').href = productUrl;
+        }
+    </script>
+</body>
+</html>
